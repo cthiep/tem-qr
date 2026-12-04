@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tem QR – Biến mã QR thành con tem nghệ thuật</title>
+<meta name="author" content="ctHiep">
+<meta name="theme-color" content="#1e3932">
+<meta name="description" content="Tạo mã QR có hình ảnh, trang trí như con tem cổ. Miễn phí, chạy ngay trên trình duyệt, ảnh không tải lên đâu cả.">
+<style>
+  :root{
+    /* Tông xanh rêu kiểu quán cà phê: xanh đậm #1e3932, xanh chính #00704a, xanh nhạt #d4e9e2, nền kem #f2f0eb */
+    --bg:#f2f0eb; --panel:#ffffff; --ink:#1e3932; --muted:#5f6f68; --line:#dde5e0;
+    --house:#1e3932; --accent:#00704a; --accent-ink:#fff; --soft:#d4e9e2; --ok:#00754a; --warn:#b7791f; --bad:#b33a2b;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+  .topbar{background:var(--house);color:#fff;padding-top:env(safe-area-inset-top)}
+  header{padding:18px 18px 16px;max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header .logo{width:44px;height:44px;border-radius:50%;background:var(--accent);display:grid;place-items:center;flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.18)}
+  header h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:28px;letter-spacing:.3px;line-height:1.1}
+  header h1 span{color:var(--soft)}
+  header p{margin:2px 0 0;color:#c9dcd4;font-size:14px}
+  .ttl{flex:1 1 260px;min-width:0}
+  .by{margin-left:auto;font-size:14px;color:#c9dcd4;white-space:nowrap}
+  .by a{color:#fff;font-weight:650;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.4)}
+  .by a:hover{border-color:#fff}
+  main{max-width:1180px;margin:0 auto;padding:12px 18px 40px;display:grid;grid-template-columns:minmax(300px,410px) 1fr;gap:20px;align-items:start}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:6px 16px 14px}
+  details{border-bottom:1px solid var(--line);padding:10px 0}
+  details:last-child{border-bottom:0}
+  summary{cursor:pointer;font-weight:650;list-style:none;display:flex;align-items:center;gap:10px;padding:4px 0;user-select:none}
+  summary::-webkit-details-marker{display:none}
+  summary .n{font:600 11px/1 ui-monospace,Menlo,monospace;color:var(--accent);background:var(--soft);border-radius:6px;padding:5px 6px}
+  summary::after{content:"▾";margin-left:auto;color:var(--muted);transition:transform .2s}
+  details:not([open]) summary::after{transform:rotate(-90deg)}
+  .body{padding-top:8px;display:grid;gap:10px}
+  label.t{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+  input[type=text],input[type=url],textarea,select{width:100%;font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  textarea{resize:vertical;min-height:44px}
+  .row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+  .slider{display:grid;grid-template-columns:118px 1fr 52px;gap:8px;align-items:center;font-size:14px}
+  .slider output{font:12px ui-monospace,Menlo,monospace;color:var(--muted);text-align:right}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .seg{display:flex;flex-wrap:wrap;gap:6px}
+  .seg button{flex:1 1 auto;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;color:var(--ink)}
+  .seg button[aria-pressed=true]{background:var(--house);color:#fff;border-color:var(--house)}
+  .drop{border:1.5px dashed #9cc2b2;border-radius:12px;padding:16px;text-align:center;color:var(--muted);cursor:pointer;background:var(--soft)}
+  .drop.over{border-color:var(--accent);color:var(--accent)}
+  .drop strong{color:var(--ink);display:block}
+  .colors{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .colors label{font-size:13px;color:var(--muted);display:grid;gap:4px}
+  input[type=color]{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:2px}
+  .hint{font-size:13px;color:var(--muted);margin:0}
+  .note{font-size:13px;margin:0;padding:9px 11px;border-radius:10px;background:#eef6f2;border:1px solid #b9d8ca;color:#1e3932}
+  .pane{display:none}
+  .pane.on{display:grid}
+  .mini{font:inherit;font-size:14px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;color:var(--ink)}
+  .check{display:flex;gap:8px;align-items:center;font-size:14px}
+  .btn{font:inherit;font-weight:650;border:0;border-radius:999px;padding:12px 16px;background:var(--accent);color:var(--accent-ink);cursor:pointer;width:100%;font-size:16px}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:500}
+  .preview{position:sticky;top:12px;display:grid;gap:12px}
+  .stage{background:
+      linear-gradient(45deg,#e3ebe6 25%,transparent 25%,transparent 75%,#e3ebe6 75%),
+      linear-gradient(45deg,#e3ebe6 25%,transparent 25%,transparent 75%,#e3ebe6 75%) 10px 10px,#edf2ef;
+      background-size:20px 20px;border-radius:var(--radius);border:1px solid var(--line);padding:22px;display:flex;justify-content:center;align-items:center;min-height:300px}
+  #view{max-width:100%;max-height:72vh;height:auto;display:block;filter:drop-shadow(0 6px 14px rgba(20,50,40,.28));touch-action:none;cursor:grab}
+  .status{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px}
+  .dot{width:11px;height:11px;border-radius:50%;background:#bbb;flex:none}
+  .status.ok .dot{background:var(--ok)} .status.warn .dot{background:var(--warn)} .status.bad .dot{background:var(--bad)}
+  .meta{font:12px ui-monospace,Menlo,monospace;color:var(--muted);margin-left:auto;text-align:right}
+  #result{display:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+  #result img{max-width:100%;max-height:300px;border-radius:6px}
+  footer{max-width:1180px;margin:0 auto;padding:0 18px 30px;color:var(--muted);font-size:13px}
+  .copy{margin-top:18px;padding:14px 16px;border-radius:var(--radius);background:var(--house);color:#d4e9e2;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;font-size:14px}
+  .copy b{color:#fff}
+  .copy a{color:#fff;font-weight:650;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.4)}
+  footer details{border:0;padding:0}
+  footer summary{font-weight:600;color:var(--ink)}
+  footer summary::after{content:none}
+  .faq p{margin:6px 0 10px}
+  @media (max-width:820px){
+    main{grid-template-columns:1fr}
+    .preview{order:-1;position:sticky;top:0;z-index:5;background:var(--bg);padding-top:6px}
+    .stage{padding:12px;min-height:0}
+    #view{max-height:32vh}
+    header{padding:14px 14px 12px}
+    header h1{font-size:22px}
+    header p{font-size:13px}
+    header .logo{width:36px;height:36px;align-self:flex-start;margin-top:2px}
+    header .logo svg{width:20px;height:20px}
+    header{flex-wrap:nowrap;align-items:flex-start;gap:10px;flex-direction:row}
+    header{display:grid;grid-template-columns:36px 1fr;column-gap:10px;row-gap:6px}
+    .by{grid-column:2;margin-left:0;font-size:13px}
+    main{padding:10px 12px 30px;gap:12px}
+    .status{padding:7px 10px;font-size:13px}
+    .meta{font-size:11px}
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+<header>
+  <div class="logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 26 26" fill="#fff"><rect x="2" y="2" width="9" height="9" rx="1.5"/><rect x="15" y="2" width="9" height="9" rx="1.5"/><rect x="2" y="15" width="9" height="9" rx="1.5"/><rect x="15" y="15" width="3.5" height="3.5"/><rect x="20.5" y="20.5" width="3.5" height="3.5"/><rect x="15" y="20.5" width="3.5" height="3.5"/><rect x="20.5" y="15" width="3.5" height="3.5"/></svg></div>
+  <div class="ttl">
+    <h1>Tem <span>QR</span></h1>
+    <p>Biến mã QR khô khan thành con tem có hình. Miễn phí, không cần tài khoản, ảnh không rời khỏi máy bạn.</p>
+  </div>
+  <div class="by">Tác giả <a href="https://facebook.com/cthiep" target="_blank" rel="noopener">ctHiep</a></div>
+</header>
+</div>
+
+<main>
+  <section class="panel" aria-label="Bảng điều chỉnh">
+    <details open>
+      <summary><span class="n">01</span>Nội dung mã QR</summary>
+      <div class="body">
+        <div class="seg" id="typeSeg" role="tablist">
+          <button type="button" data-v="text" aria-pressed="true">🔗 Đường link</button>
+          <button type="button" data-v="wifi" aria-pressed="false">📶 Wi‑Fi</button>
+          <button type="button" data-v="bank" aria-pressed="false">🏦 Chuyển khoản</button>
+        </div>
+
+        <div class="pane" data-pane="text">
+          <label class="t" for="text">Đường link hoặc chữ muốn mã hóa</label>
+          <textarea id="text" rows="2" spellcheck="false">https://www.facebook.com/</textarea>
+        </div>
+
+        <div class="pane body" data-pane="wifi" style="padding:0">
+          <div>
+            <label class="t" for="wifiSsid">Tên Wi‑Fi (đúng từng chữ hoa, chữ thường)</label>
+            <input type="text" id="wifiSsid" autocomplete="off" spellcheck="false" placeholder="Ví dụ: Quan Ca Phe May">
+          </div>
+          <div>
+            <label class="t" for="wifiPass">Mật khẩu</label>
+            <div class="row"><input type="password" id="wifiPass" autocomplete="off" spellcheck="false"><button type="button" class="mini" id="wifiShow">Hiện</button></div>
+          </div>
+          <div>
+            <label class="t" for="wifiSec">Kiểu bảo mật</label>
+            <select id="wifiSec">
+              <option value="WPA" selected>WPA / WPA2 / WPA3 (phổ biến nhất)</option>
+              <option value="WEP">WEP (cũ)</option>
+              <option value="nopass">Không có mật khẩu</option>
+            </select>
+          </div>
+          <label class="check"><input type="checkbox" id="wifiHidden"> Mạng Wi‑Fi ẩn (không hiện trong danh sách)</label>
+          <p class="hint">Khách chỉ cần mở Camera trên iPhone hoặc Android, hướng vào mã rồi bấm “Kết nối”. Mật khẩu không được lưu lại trên trang này.</p>
+        </div>
+
+        <div class="pane body" data-pane="bank" style="padding:0">
+          <div>
+            <label class="t" for="bankBin">Ngân hàng nhận tiền</label>
+            <select id="bankBin"></select>
+          </div>
+          <div id="binOtherWrap" style="display:none">
+            <label class="t" for="binOther">Mã BIN ngân hàng (6 chữ số)</label>
+            <input type="text" id="binOther" inputmode="numeric" maxlength="6" placeholder="Ví dụ: 970436">
+          </div>
+          <div>
+            <label class="t" for="bankAcct">Số tài khoản</label>
+            <input type="text" id="bankAcct" inputmode="numeric" autocomplete="off" spellcheck="false">
+          </div>
+          <div>
+            <label class="t" for="bankAmount">Số tiền (để trống nếu khách tự nhập)</label>
+            <input type="text" id="bankAmount" inputmode="numeric" placeholder="Ví dụ: 50.000">
+          </div>
+          <div>
+            <label class="t" for="bankMsg">Nội dung chuyển khoản (không bắt buộc)</label>
+            <input type="text" id="bankMsg" maxlength="25" placeholder="Ví dụ: Thanh toan ban 5">
+          </div>
+          <p class="hint" id="bankHint">Tối đa 25 ký tự. Dấu tiếng Việt và ký tự đặc biệt sẽ được bỏ đi, vì nhiều ứng dụng ngân hàng không nhận.</p>
+          <p class="note">Mã chỉ chứa thông tin tài khoản. Tiền chỉ được chuyển khi người quét tự xác nhận trong ứng dụng ngân hàng của họ. <b>Trước khi in, hãy tự quét bằng app ngân hàng</b> và kiểm tra tên chủ tài khoản hiện ra có đúng của bạn không.</p>
+        </div>
+        <div class="row">
+          <div>
+            <label class="t" for="ecc">Mức chống lỗi</label>
+            <select id="ecc">
+              <option value="H" selected>Cao nhất (H) – nên dùng khi có ảnh</option>
+              <option value="Q">Khá (Q)</option>
+              <option value="M">Vừa (M)</option>
+              <option value="L">Thấp (L)</option>
+            </select>
+          </div>
+        </div>
+        <p class="hint" id="sizeHint"></p>
+      </div>
+    </details>
+
+    <details open>
+      <summary><span class="n">02</span>Hình ảnh</summary>
+      <div class="body">
+        <div class="drop" id="drop" tabindex="0" role="button">
+          <strong>Chọn ảnh hoặc kéo ảnh vào đây</strong>
+          PNG, JPG, WEBP… (ảnh được xử lý ngay trên máy)
+        </div>
+        <input type="file" id="file" accept="image/*" hidden>
+        <div class="seg"><button type="button" id="demoBtn">Dùng ảnh mẫu</button><button type="button" id="noImgBtn">Không dùng ảnh</button></div>
+        <div class="slider"><span>Phóng to</span><input type="range" id="zoom" min="1" max="3" step="0.01" value="1"><output></output></div>
+        <div class="slider"><span>Dịch ngang</span><input type="range" id="posX" min="-50" max="50" step="1" value="0"><output></output></div>
+        <div class="slider"><span>Dịch dọc</span><input type="range" id="posY" min="-50" max="50" step="1" value="0"><output></output></div>
+        <div class="slider"><span>Độ sáng</span><input type="range" id="bright" min="0.4" max="1.8" step="0.01" value="1"><output></output></div>
+        <div class="slider"><span>Tương phản</span><input type="range" id="contrast" min="0.4" max="1.8" step="0.01" value="1"><output></output></div>
+        <div class="slider"><span>Độ rực màu</span><input type="range" id="sat" min="0" max="2" step="0.01" value="1"><output></output></div>
+        <div class="slider"><span>Ngả màu cũ</span><input type="range" id="sepia" min="0" max="100" step="1" value="0"><output></output></div>
+        <div class="slider"><span>Độ đậm ảnh</span><input type="range" id="opacity" min="10" max="100" step="1" value="100"><output></output></div>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="n">03</span>Vùng chủ thể</summary>
+      <div class="body">
+        <p class="hint">Đánh dấu phần quan trọng nhất của ảnh (khuôn mặt, con vật…). Chấm QR ở đó sẽ nhạt hơn để hình hiện rõ. Có thể kéo trực tiếp trên ảnh xem trước để di chuyển vùng này.</p>
+        <div class="seg" id="shapeSeg">
+          <button type="button" data-v="ellipse" aria-pressed="true">Hình bầu dục</button>
+          <button type="button" data-v="rect" aria-pressed="false">Hình chữ nhật</button>
+          <button type="button" data-v="off" aria-pressed="false">Tắt</button>
+        </div>
+        <label class="check"><input type="checkbox" id="showOutline" checked> Hiện đường viền vùng chủ thể (chỉ khi xem trước)</label>
+        <div class="slider"><span>Ngang</span><input type="range" id="sx" min="-50" max="50" step="1" value="0"><output></output></div>
+        <div class="slider"><span>Dọc</span><input type="range" id="sy" min="-50" max="50" step="1" value="6"><output></output></div>
+        <div class="slider"><span>Rộng</span><input type="range" id="sw" min="10" max="100" step="1" value="56"><output></output></div>
+        <div class="slider"><span>Cao</span><input type="range" id="sh" min="10" max="100" step="1" value="72"><output></output></div>
+        <div class="slider"><span>Viền mềm</span><input type="range" id="soft" min="0" max="100" step="1" value="35"><output></output></div>
+      </div>
+    </details>
+
+    <details open>
+      <summary><span class="n">04</span>Chấm QR</summary>
+      <div class="body">
+        <div class="slider"><span>Cỡ chấm</span><input type="range" id="dot" min="18" max="70" step="1" value="34"><output></output></div>
+        <div class="slider"><span>Đậm trên chủ thể</span><input type="range" id="dotSubj" min="0" max="100" step="1" value="40"><output></output></div>
+        <div class="slider"><span>Đậm ở nền</span><input type="range" id="dotBg" min="0" max="100" step="1" value="100"><output></output></div>
+        <div class="slider"><span>Bảo vệ quét</span><input type="range" id="protect" min="0" max="100" step="1" value="60"><output></output></div>
+        <div class="seg" id="dotShapeSeg">
+          <button type="button" data-v="square" aria-pressed="true">Chấm vuông</button>
+          <button type="button" data-v="circle" aria-pressed="false">Chấm tròn</button>
+        </div>
+        <div class="colors">
+          <label>Màu đậm<input type="color" id="darkColor" value="#111111"></label>
+          <label>Màu nhạt<input type="color" id="lightColor" value="#ffffff"></label>
+          <label>Màu giấy<input type="color" id="paperColor" value="#ffffff"></label>
+        </div>
+        <p class="hint">Nếu báo khó quét: tăng “Bảo vệ quét” hoặc “Cỡ chấm”, hoặc giảm “Độ đậm ảnh”. Màu đậm phải tối hơn rõ rệt so với màu nhạt.</p>
+      </div>
+    </details>
+
+    <details open>
+      <summary><span class="n">05</span>Khung tem</summary>
+      <div class="body">
+        <div class="seg" id="frameSeg">
+          <button type="button" data-v="none" aria-pressed="false">Không khung</button>
+          <button type="button" data-v="card" aria-pressed="false">Thẻ bo góc</button>
+          <button type="button" data-v="stamp" aria-pressed="false">Tem</button>
+          <button type="button" data-v="vintage" aria-pressed="true">Tem cổ</button>
+        </div>
+        <div id="vintageOpts" class="body" style="padding:0">
+          <div>
+            <label class="t" for="caption">Chữ dưới tem</label>
+            <input type="text" id="caption" value="VIỆT NAM" maxlength="40">
+          </div>
+          <div>
+            <label class="t" for="value">Mệnh giá / số góc phải</label>
+            <input type="text" id="value" value="2026" maxlength="14">
+          </div>
+          <label class="check"><input type="checkbox" id="postmark" checked> Đóng dấu bưu điện ở góc</label>
+          <div>
+            <label class="t" for="pmText">Chữ trên con dấu</label>
+            <input type="text" id="pmText" value="SÀI GÒN" maxlength="24">
+          </div>
+          <div class="colors">
+            <label>Màu mực dấu<input type="color" id="inkColor" value="#7a2f22"></label>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details open>
+      <summary><span class="n">06</span>Tải về</summary>
+      <div class="body">
+        <div class="seg" id="sizeSeg">
+          <button type="button" data-v="1000" aria-pressed="false">Nhỏ</button>
+          <button type="button" data-v="2000" aria-pressed="true">Vừa</button>
+          <button type="button" data-v="3000" aria-pressed="false">Lớn</button>
+          <button type="button" data-v="4000" aria-pressed="false">Để in</button>
+        </div>
+        <p class="hint" id="exportHint"></p>
+        <button class="btn" id="download" type="button">⬇ Tải ảnh PNG</button>
+        <button class="btn ghost" id="reset" type="button">Đặt lại mọi điều chỉnh</button>
+      </div>
+    </details>
+  </section>
+
+  <section class="preview" aria-label="Xem trước">
+    <div class="stage"><canvas id="view" width="10" height="10" aria-label="Ảnh xem trước mã QR"></canvas></div>
+    <div class="status" id="status"><span class="dot"></span><span id="statusText">Đang chuẩn bị…</span><span class="meta" id="meta"></span></div>
+    <div id="result">
+      <p class="hint" style="margin-bottom:8px">Trên iPhone: nếu ảnh chưa tự tải về, hãy <b>nhấn giữ ảnh bên dưới</b> rồi chọn “Lưu vào Ảnh”.</p>
+      <img id="resultImg" alt="Mã QR đã tạo">
+    </div>
+  </section>
+</main>
+
+<footer>
+  <details class="faq">
+    <summary>Câu hỏi thường gặp</summary>
+    <p><b>Có thật sự miễn phí?</b> Có. Không tài khoản, không hình mờ, không giới hạn số lần.</p>
+    <p><b>Mã có hết hạn không?</b> Không. Đường link được ghi thẳng vào mã, không đi qua máy chủ trung gian nào, nên dùng mãi được và không ai theo dõi được người quét. Đổi lại, đã in thì không sửa link được – hãy kiểm tra kỹ trước khi in.</p>
+    <p><b>Làm sao biết mã quét được?</b> Mỗi lần bạn chỉnh, trang tự đọc thử mã và báo kết quả ở dưới ảnh xem trước. Dù vậy, hãy luôn thử quét bằng hai điện thoại khác nhau trước khi in.</p>
+    <p><b>Ảnh nào hợp nhất?</b> Ảnh có chủ thể rõ ở giữa, tương phản tốt, nền không quá trơn cũng không quá rối. Link càng ngắn thì mã càng thưa, ảnh càng đẹp.</p>
+    <p><b>Ảnh của tôi có bị tải lên đâu không?</b> Không. Mọi xử lý diễn ra ngay trong trình duyệt của bạn.</p>
+    <p><b>Dùng cho kinh doanh được không?</b> Được. Chỉ cần bạn có quyền sử dụng bức ảnh mình đưa vào.</p>
+  </details>
+  <div class="copy">
+    <span>© <span id="year">2026</span> <b>ctHiep</b>. Bản quyền ứng dụng Tem QR thuộc về ctHiep.</span>
+    <a href="https://facebook.com/cthiep" target="_blank" rel="noopener">facebook.com/cthiep</a>
+  </div>
+</footer>
+
+<script>
+"use strict";
+/* =========================================================
+   1. BỘ MÃ HÓA QR (chuẩn ISO/IEC 18004, chế độ byte UTF-8)
+   ========================================================= */
+const QR = (() => {
+  const LEVEL = { L: 0, M: 1, Q: 2, H: 3 };
+  const FORMAT_BITS = [1, 0, 3, 2]; // L, M, Q, H
+  const ECW = [
+    [-1, 7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+    [-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28],
+    [-1,13,22,18,26,18,24,18,22,20,24,28,26,24,20,30,24,28,28,26,30,28,30,30,30,30,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+    [-1,17,28,22,16,22,28,26,26,24,28,24,28,22,24,24,30,28,28,26,28,30,24,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30]];
+  const NB = [
+    [-1,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25],
+    [-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49],
+    [-1,1,1,2,2,4,4,6,6,8,8,8,10,12,16,12,17,16,18,21,20,23,23,25,27,29,34,34,35,38,40,43,45,48,51,53,56,59,62,65,68],
+    [-1,1,1,2,4,4,4,5,6,8,8,11,11,16,16,18,16,19,21,25,25,25,34,30,32,35,37,40,42,45,48,51,54,57,60,63,66,70,74,77,81]];
+
+  const rawModules = v => {
+    let r = (16 * v + 128) * v + 64;
+    if (v >= 2) { const na = Math.floor(v / 7) + 2; r -= (25 * na - 10) * na - 55; if (v >= 7) r -= 36; }
+    return r;
+  };
+  const dataCodewords = (v, e) => Math.floor(rawModules(v) / 8) - ECW[e][v] * NB[e][v];
+
+  const gfMul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z & 0xFF; };
+  function rsDivisor(deg) {
+    const r = new Array(deg).fill(0); r[deg - 1] = 1; let root = 1;
+    for (let i = 0; i < deg; i++) {
+      for (let j = 0; j < deg; j++) { r[j] = gfMul(r[j], root); if (j + 1 < deg) r[j] ^= r[j + 1]; }
+      root = gfMul(root, 2);
+    }
+    return r;
+  }
+  function rsRemainder(data, div) {
+    const r = div.map(() => 0);
+    for (const b of data) { const f = b ^ r.shift(); r.push(0); for (let i = 0; i < div.length; i++) r[i] ^= gfMul(div[i], f); }
+    return r;
+  }
+  function alignPositions(v) {
+    if (v === 1) return [];
+    const n = Math.floor(v / 7) + 2, size = v * 4 + 17;
+    const step = Math.floor((v * 8 + n * 3 + 5) / (n * 4 - 4)) * 2;
+    const res = [6];
+    for (let p = size - 7; res.length < n; p -= step) res.splice(1, 0, p);
+    return res;
+  }
+
+  function encode(text, levelName) {
+    const e = LEVEL[levelName] ?? 3;
+    const bytes = new TextEncoder().encode(text);
+    let v = 1;
+    for (; v <= 40; v++) {
+      const need = 4 + (v <= 9 ? 8 : 16) + bytes.length * 8;
+      if (need <= dataCodewords(v, e) * 8) break;
+    }
+    if (v > 40) throw new Error("Nội dung quá dài để tạo mã QR.");
+
+    // --- Chuỗi bit dữ liệu
+    const bits = [];
+    const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    put(4, 4); put(bytes.length, v <= 9 ? 8 : 16); for (const b of bytes) put(b, 8);
+    const cap = dataCodewords(v, e) * 8;
+    put(0, Math.min(4, cap - bits.length));
+    put(0, (8 - bits.length % 8) % 8);
+    for (let pad = 0xEC; bits.length < cap; pad ^= 0xEC ^ 0x11) put(pad, 8);
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8) { let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; data.push(b); }
+
+    // --- Mã sửa lỗi Reed–Solomon, chia khối và xen kẽ
+    const nb = NB[e][v], ecl = ECW[e][v], raw = Math.floor(rawModules(v) / 8);
+    const numShort = nb - raw % nb, shortLen = Math.floor(raw / nb);
+    const div = rsDivisor(ecl), blocks = [];
+    for (let i = 0, k = 0; i < nb; i++) {
+      const dat = data.slice(k, k + shortLen - ecl + (i < numShort ? 0 : 1)); k += dat.length;
+      const ecc = rsRemainder(dat, div);
+      if (i < numShort) dat.push(0);
+      blocks.push(dat.concat(ecc));
+    }
+    const all = [];
+    for (let i = 0; i < blocks[0].length; i++)
+      for (let j = 0; j < blocks.length; j++)
+        if (i !== shortLen - ecl || j >= numShort) all.push(blocks[j][i]);
+
+    // --- Ma trận
+    const size = v * 4 + 17;
+    const mod = Array.from({ length: size }, () => new Array(size).fill(false));
+    const fn = Array.from({ length: size }, () => new Array(size).fill(false));
+    const kind = Array.from({ length: size }, () => new Array(size).fill(0)); // 0 dữ liệu, 1 góc định vị, 2 căn chỉnh, 3 vạch nhịp, 4 thông tin định dạng
+    let curKind = 0;
+    const setF = (x, y, d) => { mod[y][x] = d; fn[y][x] = true; kind[y][x] = curKind; };
+
+    curKind = 3;
+    for (let i = 0; i < size; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+    const finder = (cx, cy) => {
+      for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+        const x = cx + dx, y = cy + dy, d = Math.max(Math.abs(dx), Math.abs(dy));
+        if (x >= 0 && x < size && y >= 0 && y < size) setF(x, y, d !== 2 && d !== 4);
+      }
+    };
+    curKind = 1; finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    curKind = 2;
+    const ap = alignPositions(v), na = ap.length;
+    for (let i = 0; i < na; i++) for (let j = 0; j < na; j++) {
+      if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) continue;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++)
+        setF(ap[i] + dx, ap[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }
+    const drawFormat = mask => {
+      curKind = 4;
+      const d = (FORMAT_BITS[e] << 3) | mask;
+      let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+      const b = ((d << 10) | r) ^ 0x5412;
+      const bit = i => ((b >>> i) & 1) !== 0;
+      for (let i = 0; i <= 5; i++) setF(8, i, bit(i));
+      setF(8, 7, bit(6)); setF(8, 8, bit(7)); setF(7, 8, bit(8));
+      for (let i = 9; i < 15; i++) setF(14 - i, 8, bit(i));
+      for (let i = 0; i < 8; i++) setF(size - 1 - i, 8, bit(i));
+      for (let i = 8; i < 15; i++) setF(8, size - 15 + i, bit(i));
+      setF(8, size - 8, true);
+    };
+    drawFormat(0);
+    if (v >= 7) {
+      curKind = 4;
+      let r = v; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+      const b = (v << 12) | r;
+      for (let i = 0; i < 18; i++) {
+        const bt = ((b >>> i) & 1) !== 0, a = size - 11 + i % 3, c = Math.floor(i / 3);
+        setF(a, c, bt); setF(c, a, bt);
+      }
+    }
+    // Đặt dữ liệu theo đường zig-zag
+    let i = 0;
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++) {
+        const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert;
+        if (!fn[y][x] && i < all.length * 8) { mod[y][x] = ((all[i >>> 3] >>> (7 - (i & 7))) & 1) !== 0; i++; }
+      }
+    }
+    // Mặt nạ
+    const maskFn = [
+      (x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x, y) => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+      (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0,
+      (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+    const applyMask = m => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!fn[y][x] && maskFn[m](x, y)) mod[y][x] = !mod[y][x]; };
+    const penalty = () => {
+      let p = 0, dark = 0;
+      const line = get => {
+        let run = 1;
+        for (let k = 1; k <= size; k++) {
+          if (k < size && get(k) === get(k - 1)) run++;
+          else { if (run >= 5) p += 3 + run - 5; run = 1; }
+        }
+        for (let k = 0; k + 6 < size; k++) {
+          if (get(k) && !get(k + 1) && get(k + 2) && get(k + 3) && get(k + 4) && !get(k + 5) && get(k + 6)) {
+            const lightBefore = [1, 2, 3, 4].every(t => k - t < 0 || !get(k - t));
+            const lightAfter = [7, 8, 9, 10].every(t => k + t >= size || !get(k + t));
+            if (lightBefore || lightAfter) p += 40;
+          }
+        }
+      };
+      for (let y = 0; y < size; y++) line(x => mod[y][x]);
+      for (let x = 0; x < size; x++) line(y => mod[y][x]);
+      for (let y = 0; y < size - 1; y++) for (let x = 0; x < size - 1; x++) {
+        const c = mod[y][x]; if (c === mod[y][x + 1] && c === mod[y + 1][x] && c === mod[y + 1][x + 1]) p += 3;
+      }
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (mod[y][x]) dark++;
+      const total = size * size;
+      p += Math.floor(Math.abs(dark * 20 - total * 10) / total) * 10;
+      return p;
+    };
+    let best = 0, bestP = Infinity;
+    for (let m = 0; m < 8; m++) {
+      applyMask(m); drawFormat(m);
+      const p = penalty(); if (p < bestP) { bestP = p; best = m; }
+      applyMask(m);
+    }
+    applyMask(best); drawFormat(best);
+    return { size, version: v, modules: mod, isFunction: fn, kind };
+  }
+  return { encode };
+})();
+
+/* =========================================================
+   1b. NỘI DUNG: ĐƯỜNG LINK, WI-FI, CHUYỂN KHOẢN VIETQR
+   ========================================================= */
+// Mã BIN theo danh sách của Ngân hàng Nhà nước Việt Nam
+const BANKS = [
+  ["970436", "Vietcombank"], ["970415", "VietinBank"], ["970418", "BIDV"], ["970405", "Agribank"],
+  ["970422", "MB Bank"], ["970407", "Techcombank"], ["970416", "ACB"], ["970432", "VPBank"],
+  ["970423", "TPBank"], ["970403", "Sacombank"], ["970437", "HDBank"], ["970441", "VIB"],
+  ["970443", "SHB"], ["970431", "Eximbank"], ["970426", "MSB"], ["970448", "OCB"],
+  ["970440", "SeABank"], ["970449", "LPBank (LienVietPostBank)"], ["970428", "Nam A Bank"], ["970409", "Bac A Bank"],
+  ["970425", "ABBANK"], ["970454", "BVBank (Bản Việt)"], ["970433", "VietBank"], ["970438", "BaoViet Bank"],
+  ["970412", "PVcomBank"], ["970452", "KienlongBank"], ["970427", "VietABank"], ["970419", "NCB"],
+  ["970430", "PGBank"], ["970400", "Saigonbank"], ["970429", "SCB"], ["970406", "DongA Bank / Vikki"],
+  ["970414", "OceanBank / MBV"], ["970444", "CBBank / VCBNeo"], ["970408", "GPBank"], ["970421", "VRB"],
+  ["970446", "Co-opBank"], ["970424", "Shinhan Bank"], ["970457", "Woori Bank"], ["970458", "UOB"],
+  ["970410", "Standard Chartered"], ["970439", "Public Bank"], ["970442", "Hong Leong Bank"], ["970434", "Indovina Bank"],
+  ["970459", "CIMB"], ["970455", "IBK Hà Nội"], ["970456", "IBK TP.HCM"], ["970462", "Kookmin Hà Nội"],
+  ["970463", "Kookmin TP.HCM"], ["970466", "KEB Hana TP.HCM"], ["970467", "KEB Hana Hà Nội"]
+];
+
+const stripAccents = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D");
+const tlv = (id, v) => id + String(v.length).padStart(2, "0") + v;
+function crc16(str) {
+  let crc = 0xFFFF;
+  for (let i = 0; i < str.length; i++) {
+    crc ^= str.charCodeAt(i) << 8;
+    for (let k = 0; k < 8; k++) crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
+  }
+  return crc.toString(16).toUpperCase().padStart(4, "0");
+}
+// Chuỗi VietQR (chuẩn EMVCo của NAPAS) – chuyển nhanh 24/7 tới số tài khoản
+function vietQR(bin, account, amount, message) {
+  const beneficiary = tlv("00", bin) + tlv("01", account);
+  const merchant = tlv("00", "A000000727") + tlv("01", beneficiary) + tlv("02", "QRIBFTTA");
+  let p = tlv("00", "01") + tlv("01", amount ? "12" : "11") + tlv("38", merchant) + tlv("53", "704");
+  if (amount) p += tlv("54", amount);
+  p += tlv("58", "VN");
+  if (message) p += tlv("62", tlv("08", message));
+  p += "6304";
+  return p + crc16(p);
+}
+const wifiEsc = t => t.replace(/([\\;,:"])/g, "\\$1");
+
+function buildPayload() {
+  if (S.type === "wifi") {
+    const ssid = S.wifiSsid;
+    if (!ssid.trim()) throw new Error("Hãy nhập tên Wi‑Fi.");
+    if (S.wifiSec !== "nopass" && !wifiPass) throw new Error("Hãy nhập mật khẩu Wi‑Fi (hoặc chọn “Không có mật khẩu”).");
+    let p = `WIFI:T:${S.wifiSec};S:${wifiEsc(ssid)};`;
+    if (S.wifiSec !== "nopass") p += `P:${wifiEsc(wifiPass)};`;
+    if (S.wifiHidden) p += "H:true;";
+    return p + ";";
+  }
+  if (S.type === "bank") {
+    const bin = S.bankBin === "other" ? S.binOther.trim() : S.bankBin;
+    if (!/^\d{6}$/.test(bin)) throw new Error("Mã BIN ngân hàng phải gồm đúng 6 chữ số.");
+    const acct = S.bankAcct.replace(/\s+/g, "");
+    if (!acct) throw new Error("Hãy nhập số tài khoản nhận tiền.");
+    if (!/^[0-9A-Za-z]{4,19}$/.test(acct)) throw new Error("Số tài khoản chỉ gồm chữ số (hoặc chữ cái), dài 4–19 ký tự.");
+    const amount = S.bankAmount.replace(/\D/g, "").replace(/^0+/, "");
+    if (amount.length > 13) throw new Error("Số tiền quá lớn.");
+    const msg = stripAccents(S.bankMsg).replace(/[^0-9A-Za-z ]/g, " ").replace(/\s+/g, " ").trim().slice(0, 25);
+    return vietQR(bin, acct, amount, msg);
+  }
+  const t = S.text.trim();
+  if (!t) throw new Error("Hãy nhập đường link hoặc nội dung.");
+  return t;
+}
+
+/* =========================================================
+   2. TRẠNG THÁI & ĐIỀU KHIỂN
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const DEFAULTS = {
+  type: "text", text: "https://www.facebook.com/", ecc: "H",
+  wifiSsid: "", wifiSec: "WPA", wifiHidden: false,
+  bankBin: "970436", binOther: "", bankAcct: "", bankAmount: "", bankMsg: "",
+  zoom: 1, posX: 0, posY: 0, bright: 1, contrast: 1, sat: 1, sepia: 30, opacity: 100,
+  shape: "ellipse", showOutline: true, sx: 0, sy: 6, sw: 56, sh: 72, soft: 35,
+  dot: 34, dotSubj: 40, dotBg: 100, protect: 60, dotShape: "square",
+  darkColor: "#2a1a10", lightColor: "#fff8ea", paperColor: "#f2e6c9",
+  frame: "vintage", caption: "VIỆT NAM", value: "2026", postmark: true, pmText: "SÀI GÒN", inkColor: "#7a2f22",
+  exportSize: 2000
+};
+const FRAME_PRESETS = {
+  none:    { darkColor: "#111111", lightColor: "#ffffff", paperColor: "#ffffff", sepia: 0 },
+  card:    { darkColor: "#111111", lightColor: "#ffffff", paperColor: "#ffffff", sepia: 0 },
+  stamp:   { darkColor: "#111111", lightColor: "#ffffff", paperColor: "#ffffff", sepia: 0 },
+  vintage: { darkColor: "#2a1a10", lightColor: "#fff8ea", paperColor: "#f2e6c9", sepia: 30 }
+};
+let S = { ...DEFAULTS };
+try { const saved = JSON.parse(localStorage.getItem("temqr-settings") || "null"); if (saved) S = { ...DEFAULTS, ...saved }; } catch (_) {}
+let wifiPass = ""; // không lưu mật khẩu Wi‑Fi
+let payload = "";
+const save = () => { try { localStorage.setItem("temqr-settings", JSON.stringify(S)); } catch (_) {} };
+
+const RANGE_IDS = ["zoom","posX","posY","bright","contrast","sat","sepia","opacity","sx","sy","sw","sh","soft","dot","dotSubj","dotBg","protect"];
+const FORMAT = {
+  zoom: v => (+v).toFixed(2) + "×", bright: v => (+v).toFixed(2) + "×", contrast: v => (+v).toFixed(2) + "×", sat: v => (+v).toFixed(2) + "×",
+};
+const fmt = (id, v) => (FORMAT[id] ? FORMAT[id](v) : v + "%");
+
+function syncUI() {
+  $("text").value = S.text; $("ecc").value = S.ecc;
+  setSeg("typeSeg", S.type);
+  for (const el of document.querySelectorAll(".pane")) el.classList.toggle("on", el.dataset.pane === S.type);
+  $("wifiSsid").value = S.wifiSsid; $("wifiPass").value = wifiPass; $("wifiSec").value = S.wifiSec; $("wifiHidden").checked = S.wifiHidden;
+  $("wifiPass").disabled = S.wifiSec === "nopass";
+  $("bankBin").value = S.bankBin; $("binOther").value = S.binOther; $("binOtherWrap").style.display = S.bankBin === "other" ? "block" : "none";
+  $("bankAcct").value = S.bankAcct; $("bankAmount").value = S.bankAmount; $("bankMsg").value = S.bankMsg;
+  for (const id of RANGE_IDS) { const el = $(id); el.value = S[id]; el.nextElementSibling.textContent = fmt(id, S[id]); }
+  for (const id of ["darkColor","lightColor","paperColor","inkColor"]) $(id).value = S[id];
+  for (const id of ["caption","value","pmText"]) $(id).value = S[id];
+  $("postmark").checked = S.postmark; $("showOutline").checked = S.showOutline;
+  setSeg("shapeSeg", S.shape); setSeg("dotShapeSeg", S.dotShape); setSeg("frameSeg", S.frame); setSeg("sizeSeg", String(S.exportSize));
+  $("vintageOpts").style.display = S.frame === "vintage" ? "grid" : "none";
+}
+function setSeg(id, val) { for (const b of $(id).querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.v === val)); }
+
+for (const id of RANGE_IDS) $(id).addEventListener("input", e => { S[id] = +e.target.value; e.target.nextElementSibling.textContent = fmt(id, S[id]); changed(); });
+for (const id of ["darkColor","lightColor","paperColor","inkColor"]) $(id).addEventListener("input", e => { S[id] = e.target.value; changed(); });
+for (const id of ["caption","value","pmText"]) $(id).addEventListener("input", e => { S[id] = e.target.value; changed(); });
+$("text").addEventListener("input", e => { S.text = e.target.value; changed(true); });
+$("bankBin").innerHTML = BANKS.map(([b, n]) => `<option value="${b}">${n}</option>`).join("") + `<option value="other">Ngân hàng khác (tự nhập mã BIN)…</option>`;
+$("typeSeg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  S.type = b.dataset.v; syncUI(); changed(true);
+});
+for (const id of ["wifiSsid", "binOther", "bankAcct", "bankMsg"]) $(id).addEventListener("input", e => { S[id] = e.target.value; changed(true); });
+$("wifiPass").addEventListener("input", e => { wifiPass = e.target.value; changed(true); });
+$("wifiShow").addEventListener("click", () => { const p = $("wifiPass"), show = p.type === "password"; p.type = show ? "text" : "password"; $("wifiShow").textContent = show ? "Ẩn" : "Hiện"; });
+$("wifiSec").addEventListener("change", e => { S.wifiSec = e.target.value; syncUI(); changed(true); });
+$("wifiHidden").addEventListener("change", e => { S.wifiHidden = e.target.checked; changed(true); });
+$("bankBin").addEventListener("change", e => { S.bankBin = e.target.value; syncUI(); changed(true); });
+$("bankAmount").addEventListener("input", e => {
+  const digits = e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 13);
+  S.bankAmount = digits ? Number(digits).toLocaleString("vi-VN") : "";
+  e.target.value = S.bankAmount; changed(true);
+});
+$("ecc").addEventListener("change", e => { S.ecc = e.target.value; changed(true); });
+$("postmark").addEventListener("change", e => { S.postmark = e.target.checked; changed(); });
+$("showOutline").addEventListener("change", e => { S.showOutline = e.target.checked; drawView(); save(); });
+const bindSeg = (id, key, after) => $(id).addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  S[key] = key === "exportSize" ? +b.dataset.v : b.dataset.v; setSeg(id, b.dataset.v); after && after(b.dataset.v); changed();
+});
+bindSeg("shapeSeg", "shape"); bindSeg("dotShapeSeg", "dotShape");
+bindSeg("sizeSeg", "exportSize", () => updateExportHint());
+bindSeg("frameSeg", "frame", v => { Object.assign(S, FRAME_PRESETS[v]); syncUI(); });
+
+/* =========================================================
+   3. ẢNH NGUỒN
+   ========================================================= */
+let srcImage = null; // HTMLImageElement | HTMLCanvasElement | null
+let usingDemo = true;
+
+function makeDemoImage() {
+  // Một bức tranh hoàng hôn tự vẽ: trời, mặt trời, núi, mặt nước, thuyền
+  const c = document.createElement("canvas"); c.width = c.height = 1000; const g = c.getContext("2d");
+  const sky = g.createLinearGradient(0, 0, 0, 620);
+  sky.addColorStop(0, "#1f3b5c"); sky.addColorStop(0.45, "#c8675a"); sky.addColorStop(0.8, "#f3b46b"); sky.addColorStop(1, "#f7d79a");
+  g.fillStyle = sky; g.fillRect(0, 0, 1000, 620);
+  g.fillStyle = "#fff1c9"; g.beginPath(); g.arc(560, 470, 120, 0, Math.PI * 2); g.fill();
+  const hills = (base, amp, col, seed) => {
+    g.fillStyle = col; g.beginPath(); g.moveTo(0, 1000);
+    for (let x = 0; x <= 1000; x += 10) g.lineTo(x, base - amp * (Math.sin(x / 140 + seed) * 0.6 + Math.sin(x / 57 + seed * 2) * 0.4));
+    g.lineTo(1000, 1000); g.closePath(); g.fill();
+  };
+  hills(560, 90, "#6b4a5e", 1); hills(600, 60, "#40304a", 3);
+  const sea = g.createLinearGradient(0, 620, 0, 1000);
+  sea.addColorStop(0, "#e6a86f"); sea.addColorStop(0.4, "#7c5a6a"); sea.addColorStop(1, "#1d2a40");
+  g.fillStyle = sea; g.fillRect(0, 620, 1000, 380);
+  g.fillStyle = "rgba(255,240,200,.55)";
+  for (let k = 0; k < 26; k++) { const y = 640 + k * 13, w = 260 - k * 8; g.fillRect(560 - w / 2 + Math.sin(k) * 20, y, w, 4); }
+  g.fillStyle = "#1a1620";
+  g.beginPath(); g.moveTo(330, 760); g.lineTo(470, 760); g.lineTo(445, 790); g.lineTo(355, 790); g.closePath(); g.fill();
+  g.fillRect(398, 640, 5, 120);
+  g.beginPath(); g.moveTo(404, 645); g.lineTo(404, 750); g.lineTo(470, 750); g.closePath(); g.fill();
+  g.strokeStyle = "#2a2230"; g.lineWidth = 4;
+  for (const [x, y, s] of [[230, 230, 1], [290, 200, .8], [700, 170, .9], [760, 220, .7]]) {
+    g.beginPath(); g.moveTo(x - 22 * s, y); g.quadraticCurveTo(x - 10 * s, y - 14 * s, x, y); g.quadraticCurveTo(x + 10 * s, y - 14 * s, x + 22 * s, y); g.stroke();
+  }
+  return c;
+}
+
+function loadFile(file) {
+  if (!file || !file.type.startsWith("image/")) { setStatus("bad", "Tệp này không phải ảnh."); return; }
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => { srcImage = img; usingDemo = false; S.zoom = 1; S.posX = 0; S.posY = 0; syncUI(); changed(); };
+  img.onerror = () => setStatus("bad", "Không mở được ảnh này. Hãy thử ảnh JPG hoặc PNG.");
+  img.src = url;
+}
+const drop = $("drop");
+drop.addEventListener("click", () => $("file").click());
+drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); } });
+$("file").addEventListener("change", e => loadFile(e.target.files[0]));
+for (const ev of ["dragenter", "dragover"]) drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); });
+for (const ev of ["dragleave", "drop"]) drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); });
+drop.addEventListener("drop", e => loadFile(e.dataTransfer.files[0]));
+$("demoBtn").addEventListener("click", () => { srcImage = makeDemoImage(); usingDemo = true; changed(); });
+$("noImgBtn").addEventListener("click", () => { srcImage = null; usingDemo = false; changed(); });
+
+/* =========================================================
+   4. VẼ
+   ========================================================= */
+const QUIET = 2; // lề trắng quanh mã, tính bằng ô
+let qr = null, qrError = "";
+
+function hexToRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+function luminance(h) { const [r, g, b] = hexToRgb(h).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
+function rng(seed) { return () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
+
+// Kích thước bố cục cho một cỡ ô (mod) cho trước
+function layout(mod) {
+  const n = qr.size, plate = (n + 2 * QUIET) * mod;
+  let padL, padT, padR, padB;
+  if (S.frame === "none") padL = padT = padR = padB = 0;
+  else if (S.frame === "card") padL = padT = padR = padB = Math.round(plate * 0.06);
+  else if (S.frame === "stamp") padL = padT = padR = padB = Math.round(plate * 0.085);
+  else { padL = padR = padT = Math.round(plate * 0.11); padB = Math.round(plate * 0.24); }
+  return { n, mod, plate, padL, padT, W: plate + padL + padR, H: plate + padT + padB,
+           areaX: padL + QUIET * mod, areaY: padT + QUIET * mod, area: n * mod };
+}
+
+// Ảnh đã chỉnh màu, vừa khung vùng mã
+function buildArt(size) {
+  const c = document.createElement("canvas"); c.width = c.height = size;
+  const g = c.getContext("2d");
+  const light = hexToRgb(S.lightColor);
+  g.fillStyle = S.lightColor; g.fillRect(0, 0, size, size);
+  if (!srcImage) return c;
+  const iw = srcImage.naturalWidth || srcImage.width, ih = srcImage.naturalHeight || srcImage.height;
+  const sc = Math.max(size / iw, size / ih) * S.zoom, dw = iw * sc, dh = ih * sc;
+  const dx = (size - dw) / 2 + (S.posX / 100) * dw * 0.5, dy = (size - dh) / 2 + (S.posY / 100) * dh * 0.5;
+  g.imageSmoothingQuality = "high";
+  g.drawImage(srcImage, dx, dy, dw, dh);
+  const id = g.getImageData(0, 0, size, size), d = id.data;
+  const br = S.bright, ct = S.contrast, sa = S.sat, sp = S.sepia / 100, op = S.opacity / 100;
+  for (let i = 0; i < d.length; i += 4) {
+    let r = d[i] * br, gg = d[i + 1] * br, b = d[i + 2] * br;
+    r = (r - 128) * ct + 128; gg = (gg - 128) * ct + 128; b = (b - 128) * ct + 128;
+    const y = 0.299 * r + 0.587 * gg + 0.114 * b;
+    r = y + (r - y) * sa; gg = y + (gg - y) * sa; b = y + (b - y) * sa;
+    if (sp > 0) {
+      const sr = 0.393 * r + 0.769 * gg + 0.189 * b, sg = 0.349 * r + 0.686 * gg + 0.168 * b, sb = 0.272 * r + 0.534 * gg + 0.131 * b;
+      r += (sr - r) * sp; gg += (sg - gg) * sp; b += (sb - b) * sp;
+    }
+    if (op < 1) { r = r * op + light[0] * (1 - op); gg = gg * op + light[1] * (1 - op); b = b * op + light[2] * (1 - op); }
+    d[i] = r; d[i + 1] = gg; d[i + 2] = b; d[i + 3] = 255;
+  }
+  g.putImageData(id, 0, 0);
+  return c;
+}
+
+// Độ "thuộc vùng chủ thể" (0..1) tại toạ độ chuẩn hoá u,v trong [0,1]
+function subjectAt(u, v) {
+  if (S.shape === "off") return 0;
+  const cx = 0.5 + S.sx / 100, cy = 0.5 + S.sy / 100, rx = S.sw / 200, ry = S.sh / 200;
+  const dx = (u - cx) / rx, dy = (v - cy) / ry;
+  const d = S.shape === "ellipse" ? Math.hypot(dx, dy) : Math.max(Math.abs(dx), Math.abs(dy));
+  const s = S.soft / 100;
+  if (d >= 1) return 0;
+  if (s <= 0 || d <= 1 - s) return 1;
+  const t = (1 - d) / s; return t * t * (3 - 2 * t);
+}
+
+function perforate(g, W, H, r) {
+  g.save(); g.globalCompositeOperation = "destination-out";
+  const step = r * 2.7;
+  const edge = (len, cb) => { const cnt = Math.max(2, Math.round(len / step)); const s = len / cnt; for (let k = 0; k <= cnt; k++) cb(k * s); };
+  g.beginPath();
+  edge(W, x => { g.moveTo(x + r, 0); g.arc(x, 0, r, 0, Math.PI * 2); g.moveTo(x + r, H); g.arc(x, H, r, 0, Math.PI * 2); });
+  edge(H, y => { g.moveTo(r, y); g.arc(0, y, r, 0, Math.PI * 2); g.moveTo(W + r, y); g.arc(W, y, r, 0, Math.PI * 2); });
+  g.fill(); g.restore();
+}
+
+function roundRect(g, x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+
+function drawPostmark(g, L, cx, cy, R) {
+  g.save();
+  // Không đóng dấu đè lên vùng mã để không ảnh hưởng việc quét
+  g.beginPath(); g.rect(0, 0, L.W, L.H); g.rect(L.padL + L.plate, L.padT, -L.plate, L.plate); g.clip("evenodd");
+  g.globalAlpha = 0.68; g.strokeStyle = S.inkColor; g.fillStyle = S.inkColor;
+  g.lineWidth = R * 0.05;
+  g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.stroke();
+  g.lineWidth = R * 0.035;
+  g.beginPath(); g.arc(cx, cy, R * 0.6, 0, Math.PI * 2); g.stroke();
+  const txt = (S.pmText || "").toUpperCase().trim();
+  if (txt) {
+    g.font = `700 ${R * 0.21}px Georgia, "Times New Roman", serif`; g.textAlign = "center"; g.textBaseline = "middle";
+    const chars = [...txt], span = Math.min(Math.PI * 1.6, Math.max(0.6, (chars.length - 1) * 0.28));
+    chars.forEach((ch, k) => {
+      const a = -Math.PI / 2 - span / 2 + (chars.length === 1 ? span / 2 : (span * k) / (chars.length - 1));
+      g.save(); g.translate(cx + Math.cos(a) * R * 0.8, cy + Math.sin(a) * R * 0.8); g.rotate(a + Math.PI / 2); g.fillText(ch, 0, 0); g.restore();
+    });
+  }
+  const now = new Date();
+  g.font = `700 ${R * 0.2}px Georgia, "Times New Roman", serif`; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText(`${String(now.getDate()).padStart(2, "0")}.${String(now.getMonth() + 1).padStart(2, "0")}`, cx, cy - R * 0.13);
+  g.fillText(String(now.getFullYear()), cx, cy + R * 0.15);
+  // vạch sóng chạy sang trái
+  g.lineWidth = R * 0.045;
+  for (let k = -1; k <= 1; k++) {
+    const y0 = cy + k * R * 0.32; g.beginPath(); let first = true;
+    for (let x = cx - R * 1.1; x >= cx - R * 2.5; x -= 2) {
+      const yy = y0 + Math.sin(x / (R * 0.15)) * R * 0.07;
+      if (first) { g.moveTo(x, yy); first = false; } else g.lineTo(x, yy);
+    }
+    g.stroke();
+  }
+  g.restore();
+}
+
+function fitText(g, text, maxW, size, weight, family) {
+  let s = size; g.font = `${weight} ${s}px ${family}`;
+  while (s > 6 && g.measureText(text).width > maxW) { s -= 1; g.font = `${weight} ${s}px ${family}`; }
+  return s;
+}
+
+// Vẽ toàn bộ con tem lên canvas với cỡ ô `mod`. Trả về layout.
+function render(canvas, mod) {
+  const L = layout(mod);
+  canvas.width = L.W; canvas.height = L.H;
+  const g = canvas.getContext("2d");
+  g.clearRect(0, 0, L.W, L.H);
+  const serif = `Georgia, "Times New Roman", serif`;
+
+  // --- Giấy / khung
+  if (S.frame === "card") {
+    roundRect(g, 0, 0, L.W, L.H, L.padL * 0.7); g.fillStyle = S.paperColor; g.fill();
+  } else if (S.frame !== "none") {
+    g.fillStyle = S.paperColor; g.fillRect(0, 0, L.W, L.H);
+    if (S.frame === "vintage") {
+      // vân giấy cũ
+      const rand = rng(7), dots = Math.round(L.W * L.H / 900);
+      for (let k = 0; k < dots; k++) {
+        g.fillStyle = rand() < 0.5 ? "rgba(120,90,50,0.07)" : "rgba(255,255,255,0.10)";
+        g.fillRect(rand() * L.W, rand() * L.H, 1 + rand() * mod * 0.12, 1 + rand() * mod * 0.12);
+      }
+      const vg = g.createRadialGradient(L.W / 2, L.H / 2, Math.min(L.W, L.H) * 0.35, L.W / 2, L.H / 2, Math.max(L.W, L.H) * 0.75);
+      vg.addColorStop(0, "rgba(120,80,30,0)"); vg.addColorStop(1, "rgba(120,80,30,0.20)");
+      g.fillStyle = vg; g.fillRect(0, 0, L.W, L.H);
+      // khung viền kép
+      const m1 = L.padL * 0.42, m2 = L.padL * 0.56;
+      g.strokeStyle = S.darkColor; g.globalAlpha = 0.85;
+      g.lineWidth = Math.max(1, mod * 0.22); g.strokeRect(m1, m1, L.W - 2 * m1, L.H - 2 * m1);
+      g.lineWidth = Math.max(1, mod * 0.08); g.strokeRect(m2, m2, L.W - 2 * m2, L.H - 2 * m2);
+      g.globalAlpha = 1;
+    }
+  }
+
+  // --- Nền mã (lề lặng phải sáng)
+  g.fillStyle = S.frame === "vintage" ? S.lightColor : (S.frame === "none" ? S.lightColor : S.lightColor);
+  g.fillRect(L.padL, L.padT, L.plate, L.plate);
+
+  // --- Ảnh
+  const art = buildArt(L.area);
+  g.drawImage(art, L.areaX, L.areaY);
+
+  // --- Các ô QR
+  const dark = S.darkColor, light = S.lightColor;
+  const prot = S.protect / 100;
+  const dotPx = mod * (S.dot / 100) * (1 + 0.35 * prot);
+  const n = qr.size;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const on = qr.modules[y][x], px = L.areaX + x * mod, py = L.areaY + y * mod;
+    const k = qr.kind[y][x];
+    if (k === 1 || k === 2 || k === 3) {
+      g.globalAlpha = 1; g.fillStyle = on ? dark : light;
+      g.fillRect(px - 0.25, py - 0.25, mod + 0.5, mod + 0.5);
+      continue;
+    }
+    // Ô thông tin định dạng: vẽ như chấm nhưng luôn đậm, không giảm theo vùng chủ thể
+    const m = k === 4 ? 0 : subjectAt((x + 0.5) / n, (y + 0.5) / n);
+    const f = k === 4 ? 1 : (S.dotBg * (1 - m) + S.dotSubj * m) / 100;
+    if (prot > 0 && f > 0) { g.globalAlpha = prot * 0.5 * f; g.fillStyle = on ? dark : light; g.fillRect(px, py, mod, mod); }
+    if (f > 0) {
+      g.globalAlpha = Math.min(1, f); g.fillStyle = on ? dark : light;
+      const s = Math.min(mod, dotPx), o = (mod - s) / 2;
+      if (S.dotShape === "circle") { g.beginPath(); g.arc(px + mod / 2, py + mod / 2, s / 2, 0, Math.PI * 2); g.fill(); }
+      else g.fillRect(px + o, py + o, s, s);
+    }
+  }
+  g.globalAlpha = 1;
+
+  // --- Chữ và dấu cho tem cổ
+  if (S.frame === "vintage") {
+    const bandTop = L.padT + L.plate, bandBot = L.H - L.padL * 0.56, bandH = bandBot - bandTop;
+    const cap = (S.caption || "").trim().toUpperCase(), val = (S.value || "").trim();
+    const yMid = bandTop + bandH * 0.5;
+    g.fillStyle = S.darkColor; g.textBaseline = "middle";
+    if (cap) {
+      g.textAlign = "left";
+      fitText(g, cap, L.plate * (S.postmark ? 0.42 : 0.62), bandH * 0.36, 700, serif);
+      g.fillText(cap, L.padL, yMid);
+    }
+    if (val) {
+      g.textAlign = "right";
+      fitText(g, val, L.plate * 0.34, bandH * 0.46, 700, serif);
+      g.fillText(val, L.padL + L.plate, yMid);
+    }
+    if (S.postmark) {
+      const R = Math.min(bandH * 0.5, L.plate * 0.12);
+      drawPostmark(g, L, L.padL + L.plate * 0.66, yMid + bandH * 0.04, R);
+    }
+  }
+
+  // --- Răng cưa
+  if (S.frame === "stamp") perforate(g, L.W, L.H, L.padL * 0.3);
+  if (S.frame === "vintage") perforate(g, L.W, L.H, L.padL * 0.24);
+  return L;
+}
+
+/* =========================================================
+   5. XEM TRƯỚC, KÉO VÙNG CHỦ THỂ, KIỂM TRA QUÉT
+   ========================================================= */
+const view = $("view"), clean = document.createElement("canvas");
+let lastLayout = null, renderTimer = 0, checkTimer = 0, checkToken = 0;
+
+function previewMod() { return Math.max(4, Math.round(900 / (qr.size + 2 * QUIET))); }
+
+function rebuildQR() {
+  try {
+    payload = buildPayload();
+    qr = QR.encode(payload, S.ecc); qrError = "";
+    const dense = S.type === "text" ? "Mã khá dày – nên rút gọn link để ảnh đẹp hơn." : S.type === "bank" ? "Mã khá dày vì chứa đủ thông tin chuyển khoản. Bỏ trống nội dung, hoặc chọn mức chống lỗi Q, sẽ giúp mã thưa hơn." : "Mã khá dày – tên hoặc mật khẩu Wi‑Fi càng ngắn thì mã càng thưa.";
+    const hint = qr.size <= 33 ? "Mã thưa – ảnh sẽ hiện rất rõ." : qr.size <= 45 ? "Mã vừa phải." : dense;
+    $("sizeHint").textContent = `Phiên bản ${qr.version} · ${qr.size}×${qr.size} ô. ${hint}`;
+  } catch (err) { qr = null; qrError = err.message; $("sizeHint").textContent = err.message; }
+}
+
+function drawView() {
+  if (!qr || !lastLayout) return;
+  view.width = clean.width; view.height = clean.height;
+  const g = view.getContext("2d"); g.drawImage(clean, 0, 0);
+  if (S.showOutline && S.shape !== "off") {
+    const L = lastLayout, a = L.area;
+    const cx = L.areaX + (0.5 + S.sx / 100) * a, cy = L.areaY + (0.5 + S.sy / 100) * a, rx = S.sw / 200 * a, ry = S.sh / 200 * a;
+    g.save(); g.setLineDash([10, 7]); g.lineWidth = 2.5;
+    for (const [col, w] of [["rgba(255,255,255,.9)", 5], ["rgba(20,20,20,.9)", 2.2]]) {
+      g.strokeStyle = col; g.lineWidth = w; g.beginPath();
+      if (S.shape === "ellipse") g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); else g.rect(cx - rx, cy - ry, rx * 2, ry * 2);
+      g.stroke();
+    }
+    g.restore();
+  }
+}
+
+function setStatus(kind, text, meta) {
+  $("status").className = "status " + (kind || ""); $("statusText").textContent = text; $("meta").textContent = meta || "";
+}
+
+function changed(textChanged) {
+  save();
+  if (textChanged) rebuildQR();
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(doRender, 30);
+}
+
+function doRender() {
+  if (!qr) { const g = view.getContext("2d"); view.width = view.height = 10; g.clearRect(0, 0, 10, 10); setStatus("bad", qrError || "Chưa có nội dung."); return; }
+  lastLayout = render(clean, previewMod());
+  drawView();
+  updateExportHint();
+  const lumD = luminance(S.darkColor), lumL = luminance(S.lightColor);
+  if ((lumL + 0.05) / (lumD + 0.05) < 3) { setStatus("bad", "Màu đậm và màu nhạt quá giống nhau – điện thoại sẽ khó quét.", ""); return; }
+  setStatus("", "Đang kiểm tra khả năng quét…");
+  clearTimeout(checkTimer); checkTimer = setTimeout(checkScan, 250);
+}
+
+// Kéo vùng chủ thể bằng ngón tay / chuột
+let drag = null;
+view.addEventListener("pointerdown", e => {
+  if (!lastLayout || S.shape === "off") return;
+  const r = view.getBoundingClientRect(), k = view.width / r.width;
+  drag = { x: e.clientX, y: e.clientY, sx: S.sx, sy: S.sy, k }; view.setPointerCapture(e.pointerId);
+});
+view.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const a = lastLayout.area;
+  S.sx = Math.max(-50, Math.min(50, Math.round(drag.sx + (e.clientX - drag.x) * drag.k / a * 100)));
+  S.sy = Math.max(-50, Math.min(50, Math.round(drag.sy + (e.clientY - drag.y) * drag.k / a * 100)));
+  $("sx").value = S.sx; $("sx").nextElementSibling.textContent = S.sx + "%";
+  $("sy").value = S.sy; $("sy").nextElementSibling.textContent = S.sy + "%";
+  changed();
+});
+view.addEventListener("pointerup", () => { drag = null; });
+view.addEventListener("pointercancel", () => { drag = null; });
+
+// Bộ đọc QR: BarcodeDetector (nếu trình duyệt có) + jsQR (tải từ CDN, không bắt buộc)
+let detector = null;
+(async () => {
+  try {
+    if ("BarcodeDetector" in window) {
+      const f = await BarcodeDetector.getSupportedFormats();
+      if (f.includes("qr_code")) detector = new BarcodeDetector({ formats: ["qr_code"] });
+    }
+  } catch (_) {}
+})();
+let jsqrReady = new Promise(res => {
+  const s = document.createElement("script");
+  s.src = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";
+  s.onload = () => res(true); s.onerror = () => res(false);
+  document.head.appendChild(s);
+});
+
+function flattened(src, width) {
+  const k = width / src.width, c = document.createElement("canvas");
+  c.width = Math.round(src.width * k); c.height = Math.round(src.height * k);
+  const g = c.getContext("2d"); g.fillStyle = "#ffffff"; g.fillRect(0, 0, c.width, c.height);
+  g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, c.width, c.height);
+  return c;
+}
+async function decodeWith(c) {
+  const want = payload; const found = {};
+  if (window.jsQR) {
+    try {
+      const d = c.getContext("2d").getImageData(0, 0, c.width, c.height);
+      const r = window.jsQR(d.data, c.width, c.height, { inversionAttempts: "dontInvert" });
+      found.jsqr = !!(r && r.data === want);
+    } catch (_) { found.jsqr = false; }
+  }
+  if (detector) {
+    try { const r = await detector.detect(c); found.native = r.some(x => x.rawValue === want); } catch (_) { found.native = false; }
+  }
+  return found;
+}
+// Tự đo: thu nhỏ ảnh như một tấm chụp điện thoại rồi đọc màu ở tâm từng ô
+function moduleErrorRate() {
+  const L = lastLayout, mod = L.mod, k = 5 / mod;
+  const c = document.createElement("canvas"); c.width = Math.round(clean.width * k); c.height = Math.round(clean.height * k);
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(clean, 0, 0, c.width, c.height);
+  const d = g.getImageData(0, 0, c.width, c.height).data;
+  const lumOf = h => { const [r, gg, b] = hexToRgb(h); return 0.299 * r + 0.587 * gg + 0.114 * b; };
+  const thr = (lumOf(S.darkColor) + lumOf(S.lightColor)) / 2;
+  let err = 0, tot = 0;
+  for (let y = 0; y < qr.size; y++) for (let x = 0; x < qr.size; x++) {
+    const kd = qr.kind[y][x]; if (kd && kd !== 4) continue;
+    const px = Math.floor((L.areaX + (x + 0.5) * mod) * k), py = Math.floor((L.areaY + (y + 0.5) * mod) * k), i = (py * c.width + px) * 4;
+    const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    tot++; if ((lum < thr) !== qr.modules[y][x]) err++;
+  }
+  return err / tot;
+}
+
+async function checkScan() {
+  const token = ++checkToken;
+  const e = moduleErrorRate();
+  const hasJsqr = await jsqrReady;
+  if (token !== checkToken) return;
+  let big = {}, small = {};
+  if (hasJsqr || detector) {
+    big = await decodeWith(flattened(clean, Math.min(900, clean.width)));
+    small = await decodeWith(flattened(clean, 360));
+  }
+  if (token !== checkToken) return;
+  const okBig = big.jsqr || big.native, okSmall = small.jsqr || small.native;
+  const meta = `v${qr.version} · ${qr.size}×${qr.size} · độ rõ ${(100 - e * 100).toFixed(0)}%`;
+  if (okSmall || (e < 0.04 && okBig !== false)) setStatus("ok", "Quét tốt ✓ – vẫn nên thử bằng 2 điện thoại trước khi in.", meta);
+  else if (okBig || e < 0.08) setStatus("warn", "Quét được, nhưng in nhỏ có thể khó. Tăng “Bảo vệ quét” sẽ chắc hơn.", meta);
+  else setStatus("bad", "Khó quét! Tăng “Bảo vệ quét”, tăng “Cỡ chấm” hoặc giảm “Độ đậm ảnh”.", meta);
+}
+
+/* =========================================================
+   6. TẢI VỀ
+   ========================================================= */
+function exportMod() { return Math.max(4, Math.round(S.exportSize / (qr.size + 2 * QUIET))); }
+function updateExportHint() {
+  if (!qr) return;
+  const L = layout(exportMod());
+  $("exportHint").textContent = `Ảnh tải về: ${L.W} × ${L.H} px (nền trong suốt quanh tem).`;
+}
+$("download").addEventListener("click", () => {
+  if (!qr) return;
+  const btn = $("download"); btn.disabled = true; btn.textContent = "Đang tạo ảnh…";
+  setTimeout(() => {
+    const c = document.createElement("canvas"); render(c, exportMod());
+    c.toBlob(blob => {
+      btn.disabled = false; btn.textContent = "⬇ Tải ảnh PNG";
+      if (!blob) { setStatus("bad", "Không tạo được ảnh – thử chọn cỡ nhỏ hơn."); return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "tem-qr.png";
+      document.body.appendChild(a); a.click(); a.remove();
+      $("resultImg").src = url; $("result").style.display = "block";
+    }, "image/png");
+  }, 30);
+});
+$("reset").addEventListener("click", () => {
+  S = { ...DEFAULTS }; srcImage = makeDemoImage(); usingDemo = true; syncUI(); rebuildQR(); changed();
+});
+
+/* =========================================================
+   KHỞI ĐỘNG
+   ========================================================= */
+srcImage = makeDemoImage();
+$("year").textContent = new Date().getFullYear();
+syncUI(); rebuildQR(); changed();
+</script>
+</body>
+</html>
