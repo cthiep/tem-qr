@@ -54,7 +54,13 @@
   input[type=color]{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:2px}
   .hint{font-size:13px;color:var(--muted);margin:0}
   .note{font-size:13px;margin:0;padding:9px 11px;border-radius:10px;background:#eef6f2;border:1px solid #b9d8ca;color:#1e3932}
+  #typeSeg{display:grid;grid-template-columns:1fr 1fr}
   .pane{display:none}
+  .scaninfo{border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+  .scaninfo .h{background:var(--soft);padding:8px 12px;font-weight:650}
+  .scaninfo dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:10px 12px}
+  .scaninfo dt{color:var(--muted)} .scaninfo dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+  .scaninfo .ok{color:var(--ok)} .scaninfo .bad{color:var(--bad)}
   .pane.on{display:grid}
   .mini{font:inherit;font-size:14px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;color:var(--ink)}
   .check{display:flex;gap:8px;align-items:center;font-size:14px}
@@ -120,6 +126,18 @@
           <button type="button" data-v="text" aria-pressed="true">🔗 Đường link</button>
           <button type="button" data-v="wifi" aria-pressed="false">📶 Wi‑Fi</button>
           <button type="button" data-v="bank" aria-pressed="false">🏦 Chuyển khoản</button>
+          <button type="button" data-v="scan" aria-pressed="false">📷 Từ mã có sẵn</button>
+        </div>
+
+        <div class="pane body" data-pane="scan" style="padding:0">
+          <div class="drop" id="scanDrop" tabindex="0" role="button">
+            <strong>Chọn ảnh chụp mã QR có sẵn</strong>
+            Ví dụ: ảnh chụp màn hình “Mã QR nhận tiền” trong app ngân hàng, mã Wi‑Fi, mã link…
+          </div>
+          <input type="file" id="scanFile" accept="image/*" hidden>
+          <div id="scanInfo" class="scaninfo" hidden></div>
+          <button type="button" class="mini" id="scanEdit" hidden>✏️ Sửa số tiền / nội dung chuyển khoản</button>
+          <p class="hint">Ứng dụng đọc nguyên văn dữ liệu trong mã cũ rồi vẽ lại thành tem, nên mã mới hoạt động y như mã gốc. Ảnh được đọc ngay trên máy, không gửi đi đâu.</p>
         </div>
 
         <div class="pane" data-pane="text">
@@ -545,7 +563,53 @@ function vietQR(bin, account, amount, message) {
 }
 const wifiEsc = t => t.replace(/([\\;,:"])/g, "\\$1");
 
+// Đọc cấu trúc TLV (chuẩn EMVCo dùng cho VietQR)
+function tlvParse(str) {
+  const out = {}; let i = 0;
+  while (i + 4 <= str.length) {
+    const id = str.substr(i, 2), len = parseInt(str.substr(i + 2, 2), 10);
+    if (!/^\d{2}$/.test(str.substr(i + 2, 2)) || i + 4 + len > str.length) return null;
+    out[id] = str.substr(i + 4, len); i += 4 + len;
+  }
+  return i === str.length ? out : null;
+}
+// Mô tả nội dung một mã QR để người dùng kiểm tra lại
+function describePayload(p) {
+  if (/^WIFI:/i.test(p)) {
+    const m = p.match(/(?:^WIFI:|;)S:((?:\\.|[^;])*)/i);
+    return { title: "Mã Wi‑Fi", rows: [["Tên Wi‑Fi", m ? m[1].replace(/\\(.)/g, "$1") : "?"]] };
+  }
+  if (/^https?:\/\//i.test(p)) return { title: "Đường link", rows: [["Link", p]] };
+  if (/^000201/.test(p)) {
+    const t = tlvParse(p);
+    const crcOk = !!t && /^[0-9A-F]{4}$/i.test(t["63"] || "") && crc16(p.slice(0, -4)).toUpperCase() === t["63"].toUpperCase();
+    const m = t && t["38"] ? tlvParse(t["38"]) : null;
+    if (m && m["00"] === "A000000727") {
+      const b = tlvParse(m["01"] || "") || {};
+      const bank = BANKS.find(x => x[0] === b["00"]);
+      const extra = t["62"] ? tlvParse(t["62"]) : null;
+      const amount = t["54"] ? Number(t["54"]).toLocaleString("vi-VN") + " đ" : "Khách tự nhập";
+      const rows = [
+        ["Ngân hàng", bank ? bank[1] : `Mã BIN ${b["00"] || "?"}`],
+        ["Số tài khoản", b["01"] || "?"],
+        ["Số tiền", amount]
+      ];
+      if (t["59"]) rows.push(["Tên", t["59"]]);
+      if (extra && extra["08"]) rows.push(["Nội dung", extra["08"]]);
+      rows.push(["Kiểm tra mã", crcOk ? "✓ Hợp lệ" : "✗ Mã có thể bị lỗi"]);
+      return { title: "Mã chuyển khoản VietQR (NAPAS 247)", rows, crcOk,
+               vietqr: m["02"] === "QRIBFTTA" ? { bin: b["00"], acct: b["01"], amount: t["54"] || "", msg: extra && extra["08"] || "" } : null };
+    }
+    return { title: "Mã thanh toán (chuẩn EMVCo)", rows: [["Kiểm tra mã", crcOk ? "✓ Hợp lệ" : "✗ Mã có thể bị lỗi"]], crcOk };
+  }
+  return { title: "Nội dung chữ", rows: [["Nội dung", p.length > 120 ? p.slice(0, 120) + "…" : p]] };
+}
+
 function buildPayload() {
+  if (S.type === "scan") {
+    if (!S.scanPayload) throw new Error("Hãy chọn ảnh chụp mã QR có sẵn.");
+    return S.scanPayload;
+  }
   if (S.type === "wifi") {
     const ssid = S.wifiSsid;
     if (!ssid.trim()) throw new Error("Hãy nhập tên Wi‑Fi.");
@@ -578,7 +642,7 @@ const $ = id => document.getElementById(id);
 const DEFAULTS = {
   type: "text", text: "https://www.facebook.com/", ecc: "H",
   wifiSsid: "", wifiSec: "WPA", wifiHidden: false,
-  bankBin: "970436", binOther: "", bankAcct: "", bankAmount: "", bankMsg: "",
+  bankBin: "970436", binOther: "", bankAcct: "", bankAmount: "", bankMsg: "", scanPayload: "",
   zoom: 1, posX: 0, posY: 0, bright: 1, contrast: 1, sat: 1, sepia: 30, opacity: 100,
   shape: "ellipse", showOutline: true, sx: 0, sy: 6, sw: 56, sh: 72, soft: 35,
   dot: 34, dotSubj: 40, dotBg: 100, protect: 60, dotShape: "square",
@@ -607,6 +671,7 @@ const fmt = (id, v) => (FORMAT[id] ? FORMAT[id](v) : v + "%");
 function syncUI() {
   $("text").value = S.text; $("ecc").value = S.ecc;
   setSeg("typeSeg", S.type);
+  showScanInfo();
   for (const el of document.querySelectorAll(".pane")) el.classList.toggle("on", el.dataset.pane === S.type);
   $("wifiSsid").value = S.wifiSsid; $("wifiPass").value = wifiPass; $("wifiSec").value = S.wifiSec; $("wifiHidden").checked = S.wifiHidden;
   $("wifiPass").disabled = S.wifiSec === "nopass";
@@ -931,7 +996,7 @@ function rebuildQR() {
   try {
     payload = buildPayload();
     qr = QR.encode(payload, S.ecc); qrError = "";
-    const dense = S.type === "text" ? "Mã khá dày – nên rút gọn link để ảnh đẹp hơn." : S.type === "bank" ? "Mã khá dày vì chứa đủ thông tin chuyển khoản. Bỏ trống nội dung, hoặc chọn mức chống lỗi Q, sẽ giúp mã thưa hơn." : "Mã khá dày – tên hoặc mật khẩu Wi‑Fi càng ngắn thì mã càng thưa.";
+    const dense = S.type === "text" ? "Mã khá dày – nên rút gọn link để ảnh đẹp hơn." : S.type === "bank" ? "Mã khá dày vì chứa đủ thông tin chuyển khoản. Bỏ trống nội dung, hoặc chọn mức chống lỗi Q, sẽ giúp mã thưa hơn." : S.type === "wifi" ? "Mã khá dày – tên hoặc mật khẩu Wi‑Fi càng ngắn thì mã càng thưa." : "Mã khá dày vì chứa nhiều thông tin. Chọn mức chống lỗi Q sẽ giúp mã thưa hơn, ảnh rõ hơn.";
     const hint = qr.size <= 33 ? "Mã thưa – ảnh sẽ hiện rất rõ." : qr.size <= 45 ? "Mã vừa phải." : dense;
     $("sizeHint").textContent = `Phiên bản ${qr.version} · ${qr.size}×${qr.size} ô. ${hint}`;
   } catch (err) { qr = null; qrError = err.message; $("sizeHint").textContent = err.message; }
@@ -1010,6 +1075,76 @@ let jsqrReady = new Promise(res => {
   s.src = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";
   s.onload = () => res(true); s.onerror = () => res(false);
   document.head.appendChild(s);
+});
+
+/* ---- Đọc mã QR từ ảnh có sẵn ---- */
+function showScanInfo() {
+  const box = $("scanInfo"), edit = $("scanEdit");
+  if (!S.scanPayload) { box.hidden = true; edit.hidden = true; return; }
+  const d = describePayload(S.scanPayload);
+  box.replaceChildren();
+  const h = document.createElement("div"); h.className = "h"; h.textContent = "Đã đọc được: " + d.title; box.append(h);
+  const dl = document.createElement("dl");
+  for (const [k, v] of d.rows) {
+    const dt = document.createElement("dt"), dd = document.createElement("dd");
+    dt.textContent = k; dd.textContent = v;
+    if (k === "Kiểm tra mã") dd.className = d.crcOk ? "ok" : "bad";
+    dl.append(dt, dd);
+  }
+  box.append(dl); box.hidden = false;
+  edit.hidden = !d.vietqr;
+}
+function loadImageFile(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => res(img); img.onerror = () => rej(new Error("Không mở được ảnh này."));
+    img.src = url;
+  });
+}
+async function decodeFromImage(img) {
+  const hasJsqr = await jsqrReady;
+  if (!detector && !(hasJsqr && window.jsQR)) throw new Error("Chưa tải được bộ đọc mã QR. Hãy kiểm tra kết nối mạng rồi thử lại.");
+  const iw = img.naturalWidth, ih = img.naturalHeight;
+  for (const side of [1200, 800, 1800, 500]) {
+    const k = Math.min(1, side / Math.max(iw, ih));
+    const c = document.createElement("canvas"); c.width = Math.round(iw * k); c.height = Math.round(ih * k);
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    if (detector) {
+      try { const r = await detector.detect(c); if (r.length) return r[0].rawValue; } catch (_) {}
+    }
+    if (window.jsQR) {
+      const d = g.getImageData(0, 0, c.width, c.height);
+      const r = window.jsQR(d.data, c.width, c.height, { inversionAttempts: "attemptBoth" });
+      if (r) {
+        try { return new TextDecoder("utf-8", { fatal: true }).decode(new Uint8Array(r.binaryData)); } catch (_) { return r.data; }
+      }
+    }
+  }
+  return null;
+}
+async function scanFile(file) {
+  if (!file || !file.type.startsWith("image/")) { setStatus("bad", "Tệp này không phải ảnh."); return; }
+  setStatus("", "Đang đọc mã QR trong ảnh…");
+  try {
+    const img = await loadImageFile(file);
+    const text = await decodeFromImage(img);
+    if (!text) { setStatus("bad", "Không tìm thấy mã QR trong ảnh. Hãy chụp rõ hơn, để mã QR chiếm phần lớn khung hình."); return; }
+    S.scanPayload = text; S.type = "scan"; syncUI(); changed(true);
+  } catch (err) { setStatus("bad", err.message); }
+}
+const scanDrop = $("scanDrop");
+scanDrop.addEventListener("click", () => $("scanFile").click());
+scanDrop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("scanFile").click(); } });
+$("scanFile").addEventListener("change", e => { scanFile(e.target.files[0]); e.target.value = ""; });
+for (const ev of ["dragenter", "dragover"]) scanDrop.addEventListener(ev, e => { e.preventDefault(); scanDrop.classList.add("over"); });
+for (const ev of ["dragleave", "drop"]) scanDrop.addEventListener(ev, e => { e.preventDefault(); scanDrop.classList.remove("over"); });
+scanDrop.addEventListener("drop", e => scanFile(e.dataTransfer.files[0]));
+$("scanEdit").addEventListener("click", () => {
+  const v = describePayload(S.scanPayload).vietqr; if (!v) return;
+  const known = BANKS.some(b => b[0] === v.bin);
+  S.bankBin = known ? v.bin : "other"; S.binOther = known ? "" : v.bin;
+  S.bankAcct = v.acct || ""; S.bankAmount = v.amount ? Number(v.amount).toLocaleString("vi-VN") : ""; S.bankMsg = v.msg || "";
+  S.type = "bank"; syncUI(); changed(true);
 });
 
 function flattened(src, width) {
